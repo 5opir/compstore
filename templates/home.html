@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Главная - CompStore{% endblock %}
+
+{% block content %}
+<div class="text-center py-5">
+    <h1 class="display-4">Добро пожаловать в CompStore!</h1>
+    <p class="lead">Лучший магазин компьютерных комплектующих</p>
+    
+    <div class="row mt-5">
+        <div class="col-md-3 mb-4">
+            <a href="/web/motherboards" class="text-decoration-none text-dark">
+                <div class="card product-card text-center">
+                    <div class="card-body">
+                        <i class="bi bi-motherboard display-1"></i>
+                        <h5 class="card-title mt-3">Материнские платы</h5>
+                        <p class="card-text">Лучшие платформы для вашего ПК</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-3 mb-4">
+            <a href="/web/processors" class="text-decoration-none text-dark">
+                <div class="card product-card text-center">
+                    <div class="card-body">
+                        <i class="bi bi-cpu display-1"></i>
+                        <h5 class="card-title mt-3">Процессоры</h5>
+                        <p class="card-text">Мощные CPU для любых задач</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-3 mb-4">
+            <a href="/web/graphics_cards" class="text-decoration-none text-dark">
+                <div class="card product-card text-center">
+                    <div class="card-body">
+                        <i class="bi bi-gpu-card display-1"></i>
+                        <h5 class="card-title mt-3">Видеокарты</h5>
+                        <p class="card-text">Игровые и профессиональные GPU</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-3 mb-4">
+            <a href="/web/computers" class="text-decoration-none text-dark">
+                <div class="card product-card text-center">
+                    <div class="card-body">
+                        <i class="bi bi-pc display-1"></i>
+                        <h5 class="card-title mt-3">Компьютеры</h5>
+                        <p class="card-text">Готовые сборки ПК</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

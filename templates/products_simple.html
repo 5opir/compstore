@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}{{ category_name }} - CompStore{% endblock %}
+
+{% block content %}
+<h1>{{ category_name }}</h1>
+
+<p>Всего товаров: {{ products|length }}</p>
+
+<div class="row">
+    {% for product in products %}
+    <div class="col-md-4 mb-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">{{ product.name }}</h5>
+                <p class="card-text">
+                    <strong>Цена:</strong> 
+                    {% if product.price %}
+                        {{ product.price }} руб.
+                    {% else %}
+                        Не указана
+                    {% endif %}
+                </p>
+                <p class="card-text">
+                    <strong>Бренд:</strong> {{ product.brand }}
+                </p>
+                <p class="card-text">
+                    <strong>В наличии:</strong> 
+                    {% if product.stock_quantity %}
+                        {{ product.stock_quantity }} шт.
+                    {% else %}
+                        Нет
+                    {% endif %}
+                </p>
+                <button class="btn btn-primary">В корзину</button>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12">
+        <p class="text-center">Товаров не найдено</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
