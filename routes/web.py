@@ -502,6 +502,89 @@ async def login(
     return RedirectResponse(url="/web", status_code=303)
 
 
+# Страница регистрации
+@web_router.get("/signup", response_class=HTMLResponse)
+async def signup_page(request: Request):
+    return templates.TemplateResponse("signup.html", {
+        "request": request,
+        "current_user": None,
+        "error": None
+    })
+
+
+@web_router.post("/signup")
+async def signup(
+        email: str = Form(...),
+        username: str = Form(...),
+        full_name: str = Form(None),
+        password: str = Form(...),
+        confirm_password: str = Form(...),
+        session: Session = Depends(get_session)
+):
+    # Проверяем совпадение паролей
+    if password != confirm_password:
+        return templates.TemplateResponse("signup.html", {
+            "request": Request,
+            "current_user": None,
+            "error": "Пароли не совпадают"
+        })
+
+    # Проверяем длину пароля
+    if len(password) < 6:
+        return templates.TemplateResponse("signup.html", {
+            "request": Request,
+            "current_user": None,
+            "error": "Пароль должен быть не менее 6 символов"
+        })
+
+    # Проверяем, нет ли пользователя с таким email
+    existing_user = session.exec(select(User).where(User.email == email)).first()
+    if existing_user:
+        return templates.TemplateResponse("signup.html", {
+            "request": Request,
+            "current_user": None,
+            "error": "Пользователь с таким email уже существует"
+        })
+
+    # Проверяем, нет ли пользователя с таким username
+    existing_username = session.exec(select(User).where(User.username == username)).first()
+    if existing_username:
+        return templates.TemplateResponse("signup.html", {
+            "request": Request,
+            "current_user": None,
+            "error": "Пользователь с таким именем уже существует"
+        })
+
+    try:
+        # Создаем нового пользователя
+        new_user = User(
+            email=email,
+            username=username,
+            full_name=full_name or username,
+            password=password,  # В реальном приложении нужно хэшировать!
+            is_active=True,
+            is_admin=False
+        )
+
+        session.add(new_user)
+        session.commit()
+        session.refresh(new_user)
+
+        # Автоматически логиним пользователя
+        global current_user_id
+        current_user_id = new_user.id
+
+        # Перенаправляем на главную с сообщением
+        return RedirectResponse(url="/web?message=Регистрация успешна!", status_code=303)
+
+    except Exception as e:
+        return templates.TemplateResponse("signup.html", {
+            "request": Request,
+            "current_user": None,
+            "error": f"Ошибка при регистрации: {str(e)}"
+        })
+
+
 # Выход
 @web_router.get("/logout")
 async def logout():
