@@ -3,25 +3,23 @@ from fastapi.templating import Jinja2Templates
 from fastapi.responses import RedirectResponse, HTMLResponse
 from sqlmodel import Session, select
 from database.connection import get_session
-import json
-
 from models.motherboard import Motherboard
 from models.processor import Processor
 from models.graphics_card import GraphicsCard
 from models.computer import Computer
 from models.cart import Cart, CartItem
 from models.users import User
+import json
 
-# Сначала создаем роутер
+# Создание веб-маршрута
 web_router = APIRouter()
 templates = Jinja2Templates(directory="templates")
 
-# Переменная для хранения текущего пользователя (упрощенно, для демо)
+# Переменная для хранения текущего пользователя
 current_user_id = None
 
-
 def convert_product_for_display(product, product_type):
-    """Конвертирует продукт из базы данных в формат для отображения"""
+    # Конвертация продукта из базы данных в формат для отображения
     result = {
         "id": product.id,
         "name": product.name,
@@ -31,35 +29,28 @@ def convert_product_for_display(product, product_type):
         "image_url": getattr(product, 'image_url', ''),
         "description": getattr(product, 'description', '')
     }
-
     # Общие атрибуты
     if hasattr(product, 'brand'):
         result["brand"] = product.brand
-
     # Специфичные атрибуты по типам товаров
     if product_type == "motherboard":
         for attr in ['chipset', 'socket', 'form_factor', 'memory_slots', 'max_memory']:
             if hasattr(product, attr):
                 result[attr] = getattr(product, attr)
-
     elif product_type == "processor":
         for attr in ['socket', 'cores', 'threads', 'base_clock', 'boost_clock', 'cache', 'tdp']:
             if hasattr(product, attr):
                 result[attr] = getattr(product, attr)
-
     elif product_type == "graphics_card":
         for attr in ['memory_size', 'memory_type', 'core_clock', 'boost_clock',
                      'power_consumption', 'length']:
             if hasattr(product, attr):
                 result[attr] = getattr(product, attr)
-
     elif product_type == "computer":
         for attr in ['description', 'motherboard_id', 'processor_id', 'graphics_card_id',
                      'ram_size', 'storage_size', 'power_supply', 'case']:
             if hasattr(product, attr):
                 result[attr] = getattr(product, attr)
-
-    # Преобразуем спецификации из JSON
     if hasattr(product, 'specifications') and product.specifications and product.specifications != "string":
         try:
             result["specifications"] = json.loads(product.specifications)
@@ -67,9 +58,7 @@ def convert_product_for_display(product, product_type):
             result["specifications"] = {}
     else:
         result["specifications"] = {}
-
     return result
-
 
 # Главная страница
 @web_router.get("/", response_class=HTMLResponse)
@@ -86,23 +75,19 @@ async def home(request: Request, session: Session = Depends(get_session)):
         "current_user": {"id": current_user_id} if current_user_id else None
     })
 
-
 # Страница материнских плат
 @web_router.get("/motherboards", response_class=HTMLResponse)
 async def list_motherboards(request: Request, session: Session = Depends(get_session)):
     motherboards_db = session.exec(select(Motherboard)).all()
-
     # Конвертируем для отображения
     motherboards = []
     for mb in motherboards_db:
         motherboards.append(convert_product_for_display(mb, "motherboard"))
-
     cart_item_count = 0
     if current_user_id:
         cart = session.exec(select(Cart).where(Cart.user_id == current_user_id)).first()
         if cart:
             cart_item_count = cart.item_count
-
     return templates.TemplateResponse("products.html", {
         "request": request,
         "products": motherboards,
@@ -112,22 +97,18 @@ async def list_motherboards(request: Request, session: Session = Depends(get_ses
         "current_user": {"id": current_user_id} if current_user_id else None
     })
 
-
 # Страница процессоров
 @web_router.get("/processors", response_class=HTMLResponse)
 async def list_processors(request: Request, session: Session = Depends(get_session)):
     processors_db = session.exec(select(Processor)).all()
-
     processors = []
     for proc in processors_db:
         processors.append(convert_product_for_display(proc, "processor"))
-
     cart_item_count = 0
     if current_user_id:
         cart = session.exec(select(Cart).where(Cart.user_id == current_user_id)).first()
         if cart:
             cart_item_count = cart.item_count
-
     return templates.TemplateResponse("products.html", {
         "request": request,
         "products": processors,
@@ -136,7 +117,6 @@ async def list_processors(request: Request, session: Session = Depends(get_sessi
         "cart_item_count": cart_item_count,
         "current_user": {"id": current_user_id} if current_user_id else None
     })
-
 
 # Страница видеокарт
 @web_router.get("/graphics_cards", response_class=HTMLResponse)

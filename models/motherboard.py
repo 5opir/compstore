@@ -14,7 +14,7 @@ class Motherboard(SQLModel, table=True):
     price: float = Field(default=0.0)
     in_stock: bool = True
     stock_quantity: int = Field(default=0)
-    specifications: str  # JSON строка с дополнительными спецификациями
+    specifications: str
     image_url: str
 
 class MotherboardCreate(SQLModel):

@@ -5,7 +5,6 @@ from models.users import User, UserCreate, UserLogin, UserUpdate
 
 user_router = APIRouter(tags=["Users"])
 
-
 # Создание пользователя
 @user_router.post("/signup")
 async def signup(user: UserCreate, session: Session = Depends(get_session)):
@@ -15,40 +14,33 @@ async def signup(user: UserCreate, session: Session = Depends(get_session)):
             status_code=status.HTTP_409_CONFLICT,
             detail="Пользователь с таким email уже существует"
         )
-
     db_user = User(
         email=user.email,
         username=user.username,
         full_name=user.full_name,
         password=user.password
     )
-
     session.add(db_user)
     session.commit()
     session.refresh(db_user)
     return {"message": "Пользователь успешно зарегистрирован", "user_id": db_user.id}
 
-
 # Вход пользователя
 @user_router.post("/login")
 async def login(user: UserLogin, session: Session = Depends(get_session)):
     db_user = session.exec(select(User).where(User.email == user.email)).first()
-
     if not db_user or db_user.password != user.password:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Неверный email или пароль"
         )
-
     return {"message": "Успешный вход", "user": db_user}
-
 
 # Получение всех пользователей (только для админов)
 @user_router.get("/")
 async def get_all_users(session: Session = Depends(get_session)):
     users = session.exec(select(User)).all()
     return users
-
 
 # Получение пользователя по ID
 @user_router.get("/{user_id}")

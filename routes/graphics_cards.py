@@ -6,21 +6,17 @@ from models.graphics_card import GraphicsCard, GraphicsCardCreate
 
 graphics_card_router = APIRouter(tags=["Graphics Cards"])
 
-
 # Создание видеокарты
 @graphics_card_router.post("/")
 async def create_graphics_card(graphics_card: GraphicsCardCreate, session: Session = Depends(get_session)):
     graphics_card_data = graphics_card.dict()
     graphics_card_data['specifications'] = json.dumps(graphics_card.specifications)
-
     db_graphics_card = GraphicsCard(**graphics_card_data)
     session.add(db_graphics_card)
     session.commit()
     session.refresh(db_graphics_card)
-
     db_graphics_card.specifications = json.loads(db_graphics_card.specifications)
     return {"message": "Видеокарта создана", "graphics_card": db_graphics_card}
-
 
 # Получение всех видеокарт
 @graphics_card_router.get("/")
@@ -30,17 +26,14 @@ async def get_all_graphics_cards(session: Session = Depends(get_session)):
         gpu.specifications = json.loads(gpu.specifications)
     return graphics_cards
 
-
 # Получение видеокарты по ID
 @graphics_card_router.get("/{graphics_card_id}")
 async def get_graphics_card(graphics_card_id: int, session: Session = Depends(get_session)):
     graphics_card = session.get(GraphicsCard, graphics_card_id)
     if not graphics_card:
         raise HTTPException(status_code=404, detail="Видеокарта не найдена")
-
     graphics_card.specifications = json.loads(graphics_card.specifications)
     return graphics_card
-
 
 # Обновление видеокарты
 @graphics_card_router.put("/{graphics_card_id}")
@@ -49,12 +42,9 @@ async def update_graphics_card(graphics_card_id: int, graphics_card_data: dict,
     db_graphics_card = session.get(GraphicsCard, graphics_card_id)
     if not db_graphics_card:
         raise HTTPException(status_code=404, detail="Видеокарта не найдена")
-
     update_data = {k: v for k, v in graphics_card_data.items() if v is not None}
-
     if 'specifications' in update_data:
         update_data['specifications'] = json.dumps(update_data['specifications'])
-
     for field, value in update_data.items():
         setattr(db_graphics_card, field, value)
 

@@ -4,7 +4,7 @@ from pydantic import EmailStr
 
 class User(SQLModel, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
-    email: str = Field(unique=True, index=True)
+    email: EmailStr = Field(unique=True, index=True)
     username: str
     full_name: str
     password: str
@@ -12,13 +12,13 @@ class User(SQLModel, table=True):
     is_admin: bool = False
 
 class UserCreate(SQLModel):
-    email: str
+    email: EmailStr
     username: str
     full_name: str
     password: str
 
 class UserLogin(SQLModel):
-    email: str
+    email: EmailStr
     password: str
 
 class UserUpdate(SQLModel):

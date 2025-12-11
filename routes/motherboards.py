@@ -6,21 +6,17 @@ from models.motherboard import Motherboard, MotherboardCreate, MotherboardUpdate
 
 motherboard_router = APIRouter(tags=["Motherboards"])
 
-
 # Создание материнской платы
 @motherboard_router.post("/")
 async def create_motherboard(motherboard: MotherboardCreate, session: Session = Depends(get_session)):
     motherboard_data = motherboard.dict()
     motherboard_data['specifications'] = json.dumps(motherboard.specifications)
-
     db_motherboard = Motherboard(**motherboard_data)
     session.add(db_motherboard)
     session.commit()
     session.refresh(db_motherboard)
-
     db_motherboard.specifications = json.loads(db_motherboard.specifications)
     return {"message": "Материнская плата создана", "motherboard": db_motherboard}
-
 
 # Получение всех материнских плат
 @motherboard_router.get("/")
@@ -30,17 +26,14 @@ async def get_all_motherboards(session: Session = Depends(get_session)):
         mb.specifications = json.loads(mb.specifications)
     return motherboards
 
-
 # Получение материнской платы по ID
 @motherboard_router.get("/{motherboard_id}")
 async def get_motherboard(motherboard_id: int, session: Session = Depends(get_session)):
     motherboard = session.get(Motherboard, motherboard_id)
     if not motherboard:
         raise HTTPException(status_code=404, detail="Материнская плата не найдена")
-
     motherboard.specifications = json.loads(motherboard.specifications)
     return motherboard
-
 
 # Обновление материнской платы
 @motherboard_router.put("/{motherboard_id}")
@@ -49,11 +42,9 @@ async def update_motherboard(motherboard_id: int, motherboard_data: MotherboardU
     db_motherboard = session.get(Motherboard, motherboard_id)
     if not db_motherboard:
         raise HTTPException(status_code=404, detail="Материнская плата не найдена")
-
     update_data = motherboard_data.dict(exclude_unset=True)
     for field, value in update_data.items():
         setattr(db_motherboard, field, value)
-
     session.add(db_motherboard)
     session.commit()
     session.refresh(db_motherboard)

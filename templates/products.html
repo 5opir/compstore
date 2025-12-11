@@ -6,7 +6,7 @@
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h1>{{ category_name }}</h1>
     <div class="btn-group">
-        <a href="/web" class="btn btn-outline-secondary">
+        <a href="/web" class="btn btn-outline-danger">
             <i class="bi bi-arrow-left"></i> На главную
         </a>
     </div>
@@ -83,7 +83,7 @@
                             <input type="number" name="quantity" value="1" min="1" 
                                    max="{{ product.stock_quantity if product.stock_quantity else 1 }}" 
                                    class="form-control" style="width: 80px;">
-                            <button type="submit" class="btn btn-primary">
+                            <button type="submit" class="btn btn-danger">
                                 <i class="bi bi-cart-plus"></i> В корзину
                             </button>
                         </div>

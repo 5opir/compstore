@@ -10,14 +10,12 @@ from models.computer import Computer
 
 cart_router = APIRouter(tags=["Cart"])
 
-
 # Добавление товара в корзину
 @cart_router.post("/add")
 async def add_to_cart(item: CartItemAdd, user_id: int, session: Session = Depends(get_session)):
     user = session.get(User, user_id)
     if not user:
         raise HTTPException(status_code=404, detail="Пользователь не найден")
-
     item_price = 0
     if item.item_type == "motherboard":
         db_item = session.get(Motherboard, item.item_id)
@@ -29,22 +27,17 @@ async def add_to_cart(item: CartItemAdd, user_id: int, session: Session = Depend
         db_item = session.get(Computer, item.item_id)
     else:
         raise HTTPException(status_code=400, detail="Неверный тип товара")
-
     if not db_item:
         raise HTTPException(status_code=404, detail="Товар не найден")
-
     if not db_item.in_stock or db_item.stock_quantity < item.quantity:
         raise HTTPException(status_code=400, detail="Недостаточно товара на складе")
-
     item_price = db_item.price
-
     cart = session.exec(select(Cart).where(Cart.user_id == user_id)).first()
     if not cart:
         cart = Cart(user_id=user_id)
         session.add(cart)
         session.commit()
         session.refresh(cart)
-
     existing_item = session.exec(
         select(CartItem).where(
             CartItem.cart_id == cart.id,
@@ -71,7 +64,6 @@ async def add_to_cart(item: CartItemAdd, user_id: int, session: Session = Depend
 
     session.commit()
     return {"message": "Товар добавлен в корзину", "cart_id": cart.id}
-
 
 # Просмотр корзины
 @cart_router.get("/{user_id}")

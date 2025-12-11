@@ -9,7 +9,6 @@ from models.graphics_card import GraphicsCard
 
 computer_router = APIRouter(tags=["Computers"])
 
-
 # Создание компьютера
 @computer_router.post("/")
 async def create_computer(computer: ComputerCreate, session: Session = Depends(get_session)):
@@ -17,25 +16,20 @@ async def create_computer(computer: ComputerCreate, session: Session = Depends(g
     motherboard = session.get(Motherboard, computer.motherboard_id)
     processor = session.get(Processor, computer.processor_id)
     graphics_card = session.get(GraphicsCard, computer.graphics_card_id)
-
     if not motherboard:
         raise HTTPException(status_code=404, detail="Материнская плата не найдена")
     if not processor:
         raise HTTPException(status_code=404, detail="Процессор не найден")
     if not graphics_card:
         raise HTTPException(status_code=404, detail="Видеокарта не найдена")
-
     computer_data = computer.dict()
     computer_data['specifications'] = json.dumps(computer.specifications)
-
     db_computer = Computer(**computer_data)
     session.add(db_computer)
     session.commit()
     session.refresh(db_computer)
-
     db_computer.specifications = json.loads(db_computer.specifications)
     return {"message": "Компьютер создан", "computer": db_computer}
-
 
 # Получение всех компьютеров
 @computer_router.get("/")
@@ -45,14 +39,12 @@ async def get_all_computers(session: Session = Depends(get_session)):
         comp.specifications = json.loads(comp.specifications)
     return computers
 
-
 # Получение компьютера по ID
 @computer_router.get("/{computer_id}")
 async def get_computer(computer_id: int, session: Session = Depends(get_session)):
     computer = session.get(Computer, computer_id)
     if not computer:
         raise HTTPException(status_code=404, detail="Компьютер не найден")
-
     computer.specifications = json.loads(computer.specifications)
 
     # Получаем связанные компоненты

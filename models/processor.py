@@ -9,14 +9,14 @@ class Processor(SQLModel, table=True):
     socket: str
     cores: int
     threads: int
-    base_clock: float  # Измените на float
-    boost_clock: float  # Измените на float
+    base_clock: float
+    boost_clock: float
     cache: int
     tdp: int
     price: float = Field(default=0.0)
     in_stock: bool = True
     stock_quantity: int = Field(default=0)
-    specifications: str  # JSON строка
+    specifications: str
     image_url: str
 
 class ProcessorCreate(SQLModel):
@@ -25,11 +25,11 @@ class ProcessorCreate(SQLModel):
     socket: str
     cores: int
     threads: int
-    base_clock: float  # Измените на float
-    boost_clock: float  # Измените на float
+    base_clock: float
+    boost_clock: float
     cache: int
     tdp: int
     price: float
     stock_quantity: int
-    specifications: dict  # Принимаем dict
+    specifications: dict
     image_url: str
