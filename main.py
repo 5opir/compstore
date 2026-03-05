@@ -8,6 +8,8 @@ from routes.graphics_cards import graphics_card_router
 from routes.computers import computer_router
 from routes.cart import cart_router
 from routes.web import web_router
+from routes.admin_ml import router as admin_ml_router
+from routes.ml_experimental_data import ml_experimental_data_router
 app = FastAPI(
     title="CompStore",
     description="Простенький, но прикольненький"
@@ -23,6 +25,8 @@ app.include_router(processor_router, prefix="/api/processors")
 app.include_router(graphics_card_router, prefix="/api/graphics_cards")
 app.include_router(computer_router, prefix="/api/computers")
 app.include_router(cart_router, prefix="/api/cart")
+app.include_router(admin_ml_router)
+app.include_router(ml_experimental_data_router, prefix="/ml_experimental_data")
 
 # Регистрация веб-маршрутов
 app.include_router(web_router, prefix="/web")
