@@ -1,3 +1,4 @@
+# Updated routes/web.py with recommendations integrated
 from fastapi import APIRouter, Request, Form, Depends, HTTPException
 from fastapi.templating import Jinja2Templates
 from fastapi.responses import RedirectResponse, HTMLResponse
@@ -10,11 +11,11 @@ from models.computer import Computer
 from models.cart import Cart, CartItem
 from models.users import User
 import json
+from ml_system import MLDataManager  # Import ML manager
 
 # Создание веб-маршрута
 web_router = APIRouter()
 templates = Jinja2Templates(directory="templates")
-
 # Переменная для хранения текущего пользователя
 current_user_id = None
 
@@ -60,19 +61,38 @@ def convert_product_for_display(product, product_type):
         result["specifications"] = {}
     return result
 
-# Главная страница
+# Главная страница с рекомендациями
 @web_router.get("/", response_class=HTMLResponse)
 async def home(request: Request, session: Session = Depends(get_session)):
     cart_item_count = 0
+    recommendations = []
     if current_user_id:
         cart = session.exec(select(Cart).where(Cart.user_id == current_user_id)).first()
         if cart:
             cart_item_count = cart.item_count
 
+        # Получаем рекомендации
+        ml_manager = MLDataManager()
+        rec_tuples = ml_manager.get_user_recommendations(current_user_id, top_n=6)
+        for item_id, item_type in rec_tuples:
+            product = None
+            if item_type == "motherboard":
+                product = session.get(Motherboard, item_id)
+            elif item_type == "processor":
+                product = session.get(Processor, item_id)
+            elif item_type == "graphics_card":
+                product = session.get(GraphicsCard, item_id)
+            elif item_type == "computer":
+                product = session.get(Computer, item_id)
+            if product:
+                recommendations.append(convert_product_for_display(product, item_type))
+
     return templates.TemplateResponse("home.html", {
         "request": request,
         "cart_item_count": cart_item_count,
-        "current_user": {"id": current_user_id} if current_user_id else None
+        "current_user": {"id": current_user_id} if current_user_id else None,
+        "recommendations": recommendations,
+        "product_type": "recommendation"  # Для шаблона, чтобы знать тип
     })
 
 # Страница материнских плат
@@ -168,14 +188,12 @@ async def list_computers(request: Request, session: Session = Depends(get_sessio
     })
 
 
-# Страница корзины
+# Страница корзины с рекомендациями
 @web_router.get("/cart", response_class=HTMLResponse)
 async def view_cart(request: Request, session: Session = Depends(get_session)):
     if not current_user_id:
         return RedirectResponse(url="/web/login", status_code=303)
-
     cart = session.exec(select(Cart).where(Cart.user_id == current_user_id)).first()
-
     if not cart:
         return templates.TemplateResponse("cart.html", {
             "request": request,
@@ -184,18 +202,16 @@ async def view_cart(request: Request, session: Session = Depends(get_session)):
             "subtotal": 0,
             "total_price": 0,
             "cart_item_count": 0,
-            "current_user": {"id": current_user_id}
+            "current_user": {"id": current_user_id},
+            "recommendations": []
         })
-
     # Получаем детали товаров в корзине
     cart_items = []
     total_price = 0
     total_items = 0
-
     for item in cart.items:
         product = None
         product_type = item.item_type
-
         if item.item_type == "motherboard":
             product = session.get(Motherboard, item.item_id)
         elif item.item_type == "processor":
@@ -204,10 +220,8 @@ async def view_cart(request: Request, session: Session = Depends(get_session)):
             product = session.get(GraphicsCard, item.item_id)
         elif item.item_type == "computer":
             product = session.get(Computer, item.item_id)
-
         if product:
             product_display = convert_product_for_display(product, product_type)
-
             cart_items.append({
                 "id": item.id,
                 "item_type": item.item_type,
@@ -215,9 +229,26 @@ async def view_cart(request: Request, session: Session = Depends(get_session)):
                 "product": product_display,
                 "item_price": item.price
             })
-
             total_price += item.price
             total_items += item.quantity
+
+    # Получаем рекомендации для корзины
+    recommendations = []
+    if cart_items:
+        ml_manager = MLDataManager()
+        rec_tuples = ml_manager.get_cart_recommendations(cart_items, top_n=6)
+        for item_id, item_type in rec_tuples:
+            product = None
+            if item_type == "motherboard":
+                product = session.get(Motherboard, item_id)
+            elif item_type == "processor":
+                product = session.get(Processor, item_id)
+            elif item_type == "graphics_card":
+                product = session.get(GraphicsCard, item_id)
+            elif item_type == "computer":
+                product = session.get(Computer, item_id)
+            if product:
+                recommendations.append(convert_product_for_display(product, item_type))
 
     return templates.TemplateResponse("cart.html", {
         "request": request,
@@ -226,7 +257,9 @@ async def view_cart(request: Request, session: Session = Depends(get_session)):
         "subtotal": total_price,
         "total_price": total_price,
         "cart_item_count": total_items,
-        "current_user": {"id": current_user_id}
+        "current_user": {"id": current_user_id},
+        "recommendations": recommendations,
+        "product_type": "recommendation"
     })
 
 

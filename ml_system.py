@@ -1,14 +1,16 @@
+# Updated ml_system.py with recommendation methods
 import sqlite3
 import json
 import pandas as pd
 import numpy as np
-from typing import Dict, List, Any
+from typing import Dict, List, Any, Tuple
 from datetime import datetime
 import sqlalchemy
 from sqlalchemy import create_engine, text
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.exc import ProgrammingError
-
+from sklearn.metrics.pairwise import cosine_similarity
+from sklearn.preprocessing import MinMaxScaler
 
 class MLDataManager:
     def __init__(self, db_path: str = "compstore.db"):
@@ -49,7 +51,6 @@ class MLDataManager:
             ON ml_experimental_data(action_type)
             """
         ]
-
         with self.engine.connect() as conn:
             for stmt in statements:
                 try:
@@ -62,16 +63,13 @@ class MLDataManager:
         """Денормализация: слияние всех таблиц в ml_experimental_data"""
         # Используем sqlite3 напрямую для сложного INSERT
         conn = sqlite3.connect(self.engine.url.database)
-
         # Очистка старых данных
         conn.execute("DELETE FROM ml_experimental_data")
-
         # Сложный INSERT с JOIN'ами через executescript
         populate_sql = """
         INSERT INTO ml_experimental_data 
         (user_id, username, item_id, item_type, item_name, item_brand, item_price, 
          action_type, interest_score, recommendation_score, similarity_score, features_vector)
-
         SELECT 
             ua.user_id,
             u.username,
@@ -116,11 +114,9 @@ class MLDataManager:
         LEFT JOIN itemsimilarities isim ON ua.item_type = isim.item_type1 
             AND ua.item_id = isim.item_id1;
         """
-
         conn.executescript(populate_sql)
         conn.commit()
         conn.close()
-
         print("✅ Денормализованная таблица ml_experimental_data заполнена!")
         return self.get_data_stats()
 
@@ -137,7 +133,6 @@ class MLDataManager:
                         COUNT(*) FILTER (WHERE action_type = 'purchase') as purchases
                     FROM ml_experimental_data
                 """)).fetchone()
-
                 if result:
                     return {
                         'total_rows': int(result.total_rows),
@@ -161,3 +156,85 @@ class MLDataManager:
         ORDER BY timestamp DESC LIMIT 10000
         """
         return pd.read_sql_query(query, self.engine)
+
+    def get_user_recommendations(self, user_id: int, top_n: int = 5) -> List[Tuple[int, str]]:
+        """
+        Генерация рекомендаций на основе поведения пользователя.
+        - Агрегируем interest_score и recommendation_score по товарам.
+        - Если нет данных, рекомендуем популярные товары.
+        """
+        df = self.get_ml_dataframe()
+        if df.empty:
+            return []
+
+        # Нормализация scores
+        scaler = MinMaxScaler()
+        df['normalized_interest'] = scaler.fit_transform(df[['interest_score']].fillna(0))
+        df['normalized_recommendation'] = scaler.fit_transform(df[['recommendation_score']].fillna(0))
+
+        # Комбинированный score
+        df['combined_score'] = df['normalized_interest'] + df['normalized_recommendation']
+
+        user_df = df[df['user_id'] == user_id]
+        if user_df.empty:
+            # Популярные товары (средний combined_score по всем пользователям)
+            popular = df.groupby(['item_id', 'item_type'])['combined_score'].mean().nlargest(top_n)
+            return [(int(idx[0]), idx[1]) for idx in popular.index]
+
+        # Товары с высоким score для пользователя
+        user_recs = user_df.groupby(['item_id', 'item_type'])['combined_score'].mean().nlargest(top_n)
+        return [(int(idx[0]), idx[1]) for idx in user_recs.index]
+
+    def get_similar_items(self, item_type: str, item_id: int, top_n: int = 5) -> List[Tuple[int, str]]:
+        """
+        Рекомендации похожих товаров на основе features_vector (cosine similarity).
+        Предполагаем, что features_vector - JSON список чисел.
+        """
+        df = self.get_ml_dataframe()
+        if df.empty:
+            return []
+
+        # Уникальные товары
+        df = df.drop_duplicates(subset=['item_id', 'item_type'])
+
+        # Парсинг векторов
+        def parse_vector(v):
+            try:
+                return np.array(json.loads(v)) if v and v != 'null' else np.zeros(10)  # Предполагаем размерность 10
+            except:
+                return np.zeros(10)
+
+        df['vector'] = df['features_vector'].apply(parse_vector)
+
+        # Целевой товар
+        target = df[(df['item_type'] == item_type) & (df['item_id'] == item_id)]
+        if target.empty:
+            return []
+
+        target_vec = target['vector'].iloc[0].reshape(1, -1)
+
+        # Другие товары того же типа
+        others = df[(df['item_type'] == item_type) & (df['item_id'] != item_id)]
+        if others.empty:
+            return []
+
+        other_vecs = np.stack(others['vector'].values)
+
+        # Cosine similarity
+        sims = cosine_similarity(target_vec, other_vecs)[0]
+
+        others['sim'] = sims
+        top = others.sort_values('sim', ascending=False).head(top_n)
+
+        return [(int(row['item_id']), row['item_type']) for _, row in top.iterrows()]
+
+    def get_cart_recommendations(self, cart_items: List[Dict], top_n: int = 5) -> List[Tuple[int, str]]:
+        """
+        Рекомендации для корзины: похожие товары на основе items в корзине.
+        Агрегируем похожие для всех items в корзине, удаляем дубликаты.
+        """
+        recs = set()
+        for item in cart_items:
+            similar = self.get_similar_items(item['item_type'], item['product']['id'], top_n=top_n)
+            recs.update(similar)
+        return list(recs)[:top_n]  # Ограничиваем до top_n уникальных
