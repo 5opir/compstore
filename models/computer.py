@@ -1,7 +1,7 @@
+# models/computer.py (unchanged)
 from sqlmodel import SQLModel, Field, Relationship
 from typing import Optional, List
 import json
-
 class Computer(SQLModel, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
     name: str = Field(index=True)
@@ -18,12 +18,10 @@ class Computer(SQLModel, table=True):
     stock_quantity: int = Field(default=0)
     specifications: str  # JSON строка
     image_url: str
-
     # Опциональные связи
     motherboard: Optional["Motherboard"] = Relationship()
     processor: Optional["Processor"] = Relationship()
     graphics_card: Optional["GraphicsCard"] = Relationship()
-
 class ComputerCreate(SQLModel):
     name: str
     description: str

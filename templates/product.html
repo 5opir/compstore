@@ -1,0 +1,130 @@
+<!-- templates/product.html -->
+{% extends "base.html" %}
+{% block title %}{{ product.name }} - CompStore{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <h1 class="text-white">{{ category_singular }}: {{ product.name }}</h1>
+        <div class="card">
+            <div class="row g-0">
+                <div class="col-md-4">
+                    {% if product.image_url and product.image_url != "string" %}
+                    <img src="{{ product.image_url }}" class="img-fluid rounded-start" alt="{{ product.name }}" style="max-height: 400px; object-fit: contain;">
+                    {% else %}
+                    <div class="d-flex align-items-center justify-content-center bg-light" style="height: 400px;">
+                        <i class="bi bi-image text-muted display-1"></i>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="col-md-8">
+                    <div class="card-body">
+                        <p class="card-text">{{ product.description }}</p>
+                        <h3 class="text-primary">{{ product.price|int }} руб.</h3>
+                        <p class="badge bg-{% if product.stock_quantity > 0 %}success{% else %}danger{% endif %}">
+                            {% if product.stock_quantity > 0 %}
+                                В наличии: {{ product.stock_quantity }}
+                            {% else %}
+                                Нет в наличии
+                            {% endif %}
+                        </p>
+                        {% if product.specifications %}
+                        <h5>Характеристики (specifications):</h5>
+                        <ul>
+                            {% for key, value in product.specifications.items() %}
+                            <li><strong>{{ key }}:</strong> {{ value }}</li>
+                            {% endfor %}
+                        </ul>
+                        {% endif %}
+                        <!-- Все атрибуты по типам товаров -->
+                        <h5 class="mt-3">Все характеристики:</h5>
+                        <ul class="list-unstyled">
+                            <!-- Общие атрибуты -->
+                            {% if product.brand %}<li><strong>Бренд:</strong> {{ product.brand }}</li>{% endif %}
+                            {% if product.socket %}<li><strong>Сокет:</strong> {{ product.socket }}</li>{% endif %}
+                            
+                            <!-- Материнские платы -->
+                            {% if product_type == 'motherboard' %}
+                                <li class="text-muted">— Материнская плата —</li>
+                                {% if product.chipset %}<li><strong>Чипсет:</strong> {{ product.chipset }}</li>{% endif %}
+                                {% if product.form_factor %}<li><strong>Форм-фактор:</strong> {{ product.form_factor }}</li>{% endif %}
+                                {% if product.memory_slots %}<li><strong>Слотов памяти:</strong> {{ product.memory_slots }}</li>{% endif %}
+                                {% if product.max_memory %}<li><strong>Макс. память:</strong> {{ product.max_memory }} ГБ</li>{% endif %}
+                            {% endif %}
+
+                            <!-- Процессоры -->
+                            {% if product_type == 'processor' %}
+                                <li class="text-muted">— Процессор —</li>
+                                {% if product.cores %}<li><strong>Количество ядер:</strong> {{ product.cores }}</li>{% endif %}
+                                {% if product.threads %}<li><strong>Количество потоков:</strong> {{ product.threads }}</li>{% endif %}
+                                {% if product.base_clock %}<li><strong>Базовая частота:</strong> {{ product.base_clock }} ГГц</li>{% endif %}
+                                {% if product.boost_clock %}<li><strong>Частота в турборежиме:</strong> {{ product.boost_clock }} ГГц</li>{% endif %}
+                                {% if product.cache %}<li><strong>Кэш-память:</strong> {{ product.cache }} МБ</li>{% endif %}
+                                {% if product.tdp %}<li><strong>TDP:</strong> {{ product.tdp }} Вт</li>{% endif %}
+                            {% endif %}
+
+                            <!-- Видеокарты -->
+                            {% if product_type == 'graphics_card' %}
+                                <li class="text-muted">— Видеокарта —</li>
+                                {% if product.memory_size %}<li><strong>Объём памяти:</strong> {{ product.memory_size }} ГБ</li>{% endif %}
+                                {% if product.memory_type %}<li><strong>Тип памяти:</strong> {{ product.memory_type }}</li>{% endif %}
+                                {% if product.core_clock %}<li><strong>Базовая частота:</strong> {{ product.core_clock }} МГц</li>{% endif %}
+                                {% if product.boost_clock %}<li><strong>Частота в турборежиме:</strong> {{ product.boost_clock }} МГц</li>{% endif %}
+                                {% if product.power_consumption %}<li><strong>Энергопотребление:</strong> {{ product.power_consumption }} Вт</li>{% endif %}
+                                {% if product.length %}<li><strong>Длина:</strong> {{ product.length }} мм</li>{% endif %}
+                            {% endif %}
+
+                            <!-- Компьютеры -->
+                            {% if product_type == 'computer' %}
+                                <li class="text-muted">— Компьютер —</li>
+                                {% if product.ram_size %}<li><strong>Оперативная память:</strong> {{ product.ram_size }} ГБ</li>{% endif %}
+                                {% if product.storage_size %}<li><strong>Накопитель:</strong> {{ product.storage_size }} ГБ</li>{% endif %}
+                                {% if product.power_supply %}<li><strong>Блок питания:</strong> {{ product.power_supply }} Вт</li>{% endif %}
+                                {% if product.case %}<li><strong>Корпус:</strong> {{ product.case }}</li>{% endif %}
+                                {% if product.motherboard_name %}<li><strong>Материнская плата:</strong> {{ product.motherboard_name }}</li>{% endif %}
+                                {% if product.processor_name %}<li><strong>Процессор:</strong> {{ product.processor_name }}</li>{% endif %}
+                                {% if product.graphics_card_name %}<li><strong>Видеокарта:</strong> {{ product.graphics_card_name }}</li>{% endif %}
+                            {% endif %}
+                        </ul>
+                        {% if product.stock_quantity > 0 %}
+                        <form method="post" action="/web/cart/add" class="mt-3">
+                            <input type="hidden" name="item_type" value="{{ product_type }}">
+                            <input type="hidden" name="item_id" value="{{ product.id }}">
+                            <div class="input-group">
+                                <input type="number" name="quantity" value="1" min="1" max="{{ product.stock_quantity }}" class="form-control" style="width: 100px;">
+                                <button type="submit" class="btn btn-danger">
+                                    <i class="bi bi-cart-plus"></i> Добавить в корзину
+                                </button>
+                            </div>
+                        </form>
+                        {% else %}
+                        <button class="btn btn-outline-secondary w-100" disabled>Нет в наличии</button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Похожие товары -->
+{% if similar_products %}
+<div class="mt-5">
+    <h3>Похожие товары</h3>
+    <div class="row">
+        {% for sim in similar_products %}
+        <div class="col-md-3 mb-4">
+            <div class="card h-100">
+                {% if sim.image_url != "string" %}
+                <img src="{{ sim.image_url }}" class="card-img-top" alt="{{ sim.name }}" style="height: 150px; object-fit: contain;">
+                {% endif %}
+                <div class="card-body">
+                    <h6 class="card-title">{{ sim.name }}</h6>
+                    <p class="text-primary">{{ sim.price|int }} руб.</p>
+                    <a href="/web/{{ product_type }}s/{{ sim.id }}" class="btn btn-sm btn-outline-danger">Подробнее</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+{% endblock %}

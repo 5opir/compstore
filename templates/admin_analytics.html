@@ -1,0 +1,377 @@
+<!-- templates/admin_analytics.html -->
+{% extends "admin_base.html" %}
+{% block title %}Аналитика - Админ-панель{% endblock %}
+{% block page_title %}Аналитика{% endblock %}
+{% block page_description %}Подробная статистика и аналитика магазина{% endblock %}
+
+{% block content %}
+<!-- Вкладка навигации -->
+<ul class="nav nav-tabs mb-4" id="analyticsTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="overview-tab" data-bs-toggle="tab" data-bs-target="#overview" type="button">
+            <i class="bi bi-speedometer2 me-2"></i>Обзор
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="category-tab" data-bs-toggle="tab" data-bs-target="#category" type="button">
+            <i class="bi bi-pie-chart me-2"></i>По категориям
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="sales-tab" data-bs-toggle="tab" data-bs-target="#sales" type="button">
+            <i class="bi bi-currency-dollar me-2"></i>Продажи
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="inventory-tab" data-bs-toggle="tab" data-bs-target="#inventory" type="button">
+            <i class="bi bi-box-seam me-2"></i>Запасы
+        </button>
+    </li>
+</ul>
+
+<div class="tab-content" id="analyticsTabsContent">
+    <!-- Обзор -->
+    <div class="tab-pane fade show active" id="overview" role="tabpanel">
+        <div class="row g-4 mb-4">
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="icon primary">
+                        <i class="bi bi-cart3"></i>
+                    </div>
+                    <div class="value">{{ sales_stats.total_sales }}</div>
+                    <div class="label">Продаж за 30 дней</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="icon success">
+                        <i class="bi bi-currency-dollar"></i>
+                    </div>
+                    <div class="value">{{ "%.0f"|format(sales_stats.total_revenue) }} ₽</div>
+                    <div class="label">Выручка за 30 дней</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="icon warning">
+                        <i class="bi bi-people"></i>
+                    </div>
+                    <div class="value">{{ user_stats.total_users }}</div>
+                    <div class="label">Всего пользователей</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="icon info">
+                        <i class="bi bi-eye"></i>
+                    </div>
+                    <div class="value">{{ interaction_stats.total_interactions }}</div>
+                    <div class="label">Взаимодействий (7 дней)</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Популярные товары -->
+        <div class="content-card">
+            <h5><i class="bi bi-fire me-2" style="color: #f59e0b;"></i>Популярные товары (Топ-10)</h5>
+            <div class="table-responsive">
+                <table class="table-custom">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Товар</th>
+                            <th>Категория</th>
+                            <th>Цена</th>
+                            <th>Просмотры</th>
+                            <th>В корзине</th>
+                            <th>Покупки</th>
+                            <th>Скор</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in popular_items %}
+                        <tr>
+                            <td><span class="badge badge-custom badge-info">{{ loop.index }}</span></td>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <span>{{ item.name }}</span>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="badge badge-custom badge-info">
+                                    {{ item.type|replace('_', ' ')|title }}
+                                </span>
+                            </td>
+                            <td>{{ "%.0f"|format(item.price) }} ₽</td>
+                            <td><i class="bi bi-eye"></i> {{ item.stats.views }}</td>
+                            <td><i class="bi bi-cart"></i> {{ item.stats.add_to_cart }}</td>
+                            <td><i class="bi bi-check-circle"></i> {{ item.stats.purchases }}</td>
+                            <td>
+                                <div class="progress-custom" style="width: 100px;">
+                                    {% set max_score = popular_items[0].stats.score if popular_items else 1 %}
+                                    <div class="progress-bar" role="progressbar"
+                                         style="width: {{ (item.stats.score / max_score * 100)|int }}%;"></div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="8" class="text-center text-muted py-4">
+                                Нет данных о популярных товарах
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- По категориям -->
+    <div class="tab-pane fade" id="category" role="tabpanel">
+        <div class="row g-4">
+            {% for cat_name, cat_data in category_analytics.items() %}
+            <div class="col-lg-6">
+                <div class="content-card">
+                    <h5>
+                        <i class="bi bi-{{ 
+                            'cpu' if cat_name == 'processor' else 
+                            'motherboard' if cat_name == 'motherboard' else 
+                            'gpu-card' if cat_name == 'graphics_card' else 
+                            'pc' 
+                        }} me-2"></i>
+                        {{ cat_name|replace('_', ' ')|title }}
+                    </h5>
+                    
+                    <div class="row g-3 mb-3">
+                        <div class="col-4">
+                            <div class="text-center p-3" style="background: rgba(59, 130, 246, 0.1); border-radius: 10px;">
+                                <i class="bi bi-eye" style="color: #3b82f6; font-size: 1.5rem;"></i>
+                                <div class="fw-bold mt-2">{{ cat_data.views }}</div>
+                                <small class="text-muted">Просмотров</small>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="text-center p-3" style="background: rgba(245, 158, 11, 0.1); border-radius: 10px;">
+                                <i class="bi bi-cart" style="color: #f59e0b; font-size: 1.5rem;"></i>
+                                <div class="fw-bold mt-2">{{ cat_data.add_to_cart }}</div>
+                                <small class="text-muted">В корзине</small>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="text-center p-3" style="background: rgba(16, 185, 129, 0.1); border-radius: 10px;">
+                                <i class="bi bi-check-circle" style="color: #10b981; font-size: 1.5rem;"></i>
+                                <div class="fw-bold mt-2">{{ cat_data.purchases }}</div>
+                                <small class="text-muted">Покупок</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h6 class="mt-4 mb-3">Топ товаров в категории</h6>
+                    <div class="table-responsive">
+                        <table class="table-custom table-sm">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Товар</th>
+                                    <th>Цена</th>
+                                    <th>Активность</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in cat_data.popular_items %}
+                                <tr>
+                                    <td>{{ loop.index }}</td>
+                                    <td>{{ item.name }}</td>
+                                    <td>{{ "%.0f"|format(item.price) }} ₽</td>
+                                    <td>
+                                        <span class="text-muted small">
+                                            <i class="bi bi-eye"></i> {{ item.stats.views }} |
+                                            <i class="bi bi-cart"></i> {{ item.stats.add_to_cart }} |
+                                            <i class="bi bi-check-circle"></i> {{ item.stats.purchases }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted py-3">Нет данных</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Продажи -->
+    <div class="tab-pane fade" id="sales" role="tabpanel">
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="content-card">
+                    <h5><i class="bi bi-graph-up me-2"></i>Общая статистика</h5>
+                    <div class="d-flex justify-content-between mb-3">
+                        <span class="text-muted">Всего продаж</span>
+                        <span class="text-white fw-semibold">{{ sales_stats.total_sales }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-3">
+                        <span class="text-muted">Общая выручка</span>
+                        <span class="text-white fw-semibold">{{ "%.0f"|format(sales_stats.total_revenue) }} ₽</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-3">
+                        <span class="text-muted">Средний чек</span>
+                        <span class="text-white fw-semibold">{{ "%.0f"|format(sales_stats.average_order_value) }} ₽</span>
+                    </div>
+                    <hr style="border-color: rgba(255,255,255,0.1);">
+                    <div class="d-flex justify-content-between mb-3">
+                        <span class="text-muted">Всего корзин</span>
+                        <span class="text-white fw-semibold">{{ sales_stats.cart_statistics.total_carts }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-3">
+                        <span class="text-muted">Средняя корзина</span>
+                        <span class="text-white fw-semibold">{{ "%.0f"|format(sales_stats.cart_statistics.average_cart_value) }} ₽</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="content-card">
+                    <h5><i class="bi bi-pie-chart me-2"></i>По категориям</h5>
+                    <canvas id="salesByCategoryChart" height="250"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Запасы -->
+    <div class="tab-pane fade" id="inventory" role="tabpanel">
+        <div class="row g-4 mb-4">
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="icon primary">
+                        <i class="bi bi-box-seam"></i>
+                    </div>
+                    <div class="value">{{ inventory_stats.summary.total_items }}</div>
+                    <div class="label">Всего товаров</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="icon success">
+                        <i class="bi bi-check-circle"></i>
+                    </div>
+                    <div class="value">{{ inventory_stats.summary.in_stock }}</div>
+                    <div class="label">В наличии</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="icon warning">
+                        <i class="bi bi-exclamation-triangle"></i>
+                    </div>
+                    <div class="value">{{ inventory_stats.summary.low_stock }}</div>
+                    <div class="label">Мало на складе</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="icon danger">
+                        <i class="bi bi-x-circle"></i>
+                    </div>
+                    <div class="value">{{ inventory_stats.summary.out_of_stock }}</div>
+                    <div class="label">Нет в наличии</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="content-card">
+            <h5><i class="bi bi-list-check me-2"></i>Запасы по категориям</h5>
+            <div class="table-responsive">
+                <table class="table-custom">
+                    <thead>
+                        <tr>
+                            <th>Категория</th>
+                            <th>Всего</th>
+                            <th>В наличии</th>
+                            <th>Мало</th>
+                            <th>Нет</th>
+                            <th>Общая стоимость</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for cat_name, stats in inventory_stats.by_category.items() %}
+                        <tr>
+                            <td>
+                                <span class="badge badge-custom badge-info">
+                                    {{ cat_name|replace('_', ' ')|title }}
+                                </span>
+                            </td>
+                            <td>{{ stats.total }}</td>
+                            <td>
+                                {% if stats.in_stock > 0 %}
+                                <span class="badge badge-custom badge-success">{{ stats.in_stock }}</span>
+                                {% else %}
+                                <span class="badge badge-custom badge-danger">0</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if stats.low_stock > 0 %}
+                                <span class="badge badge-custom badge-warning">{{ stats.low_stock }}</span>
+                                {% else %}
+                                <span class="text-muted">0</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if stats.out_of_stock > 0 %}
+                                <span class="badge badge-custom badge-danger">{{ stats.out_of_stock }}</span>
+                                {% else %}
+                                <span class="text-muted">0</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ "%.0f"|format(stats.total_value) }} ₽</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // График продаж по категориям
+    const salesCtx = document.getElementById('salesByCategoryChart').getContext('2d');
+    const salesData = {{ sales_stats.by_category | tojson }};
+    
+    new Chart(salesCtx, {
+        type: 'doughnut',
+        data: {
+            labels: Object.keys(salesData).map(k => k.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())),
+            datasets: [{
+                data: Object.values(salesData).map(v => v.revenue),
+                backgroundColor: [
+                    'rgba(99, 102, 241, 0.8)',
+                    'rgba(139, 92, 246, 0.8)',
+                    'rgba(16, 185, 129, 0.8)',
+                    'rgba(245, 158, 11, 0.8)'
+                ],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: { color: '#a0a0b0', padding: 15 }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,335 @@
+<!-- templates/admin_ml.html -->
+{% extends "admin_base.html" %}
+{% block title %}ML Модель - Админ-панель{% endblock %}
+{% block page_title %}ML Модель рекомендаций{% endblock %}
+{% block page_description %}Управление системой машинного обучения для персональных рекомендаций{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Статус модели -->
+    <div class="col-lg-6">
+        <div class="content-card">
+            <h5><i class="bi bi-cpu me-2" style="color: #3b82f6;"></i>Статус модели</h5>
+            
+            {% if ml_trained %}
+            <div class="alert alert-success d-flex align-items-center" role="alert">
+                <i class="bi bi-check-circle-fill me-3 fs-4"></i>
+                <div>
+                    <strong>Модель обучена и готова к работе!</strong>
+                    <div class="mt-1 text-muted">Последнее обучение: файлы эмбеддингов найдены</div>
+                </div>
+            </div>
+            
+            <div class="row g-3 mt-3">
+                <div class="col-6">
+                    <div class="p-3 text-center" style="background: rgba(16, 185, 129, 0.1); border-radius: 10px;">
+                        <i class="bi bi-people" style="color: #10b981; font-size: 2rem;"></i>
+                        <div class="fw-bold mt-2" id="userCount">-</div>
+                        <small class="text-muted">Пользователей</small>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="p-3 text-center" style="background: rgba(99, 102, 241, 0.1); border-radius: 10px;">
+                        <i class="bi bi-box-seam" style="color: #6366f1; font-size: 2rem;"></i>
+                        <div class="fw-bold mt-2" id="itemCount">-</div>
+                        <small class="text-muted">Товаров</small>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row g-3 mt-3">
+                <div class="col-6">
+                    <div class="p-2 text-center" style="background: rgba(245, 158, 11, 0.1); border-radius: 8px;">
+                        <i class="bi bi-intersect" style="color: #f59e0b; font-size: 1.2rem;"></i>
+                        <div class="fw-bold mt-1" id="interactionCount">-</div>
+                        <small class="text-muted">Взаимодействий</small>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="p-2 text-center" style="background: rgba(139, 92, 246, 0.1); border-radius: 8px;">
+                        <i class="bi bi-star" style="color: #8b5cf6; font-size: 1.2rem;"></i>
+                        <div class="fw-bold mt-1" id="ratingCount">-</div>
+                        <small class="text-muted">Рейтингов</small>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-4">
+                <h6>Файлы модели:</h6>
+                <ul class="list-unstyled mt-2">
+                    <li class="mb-2">
+                        <i class="bi bi-file-earmark-check text-success me-2"></i>
+                        <code>user_emb.pt</code> - Эмбеддинги пользователей
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-file-earmark-check text-success me-2"></i>
+                        <code>item_emb.pt</code> - Эмбеддинги товаров
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-file-earmark-check text-success me-2"></i>
+                        <code>category_emb.pt</code> - Эмбеддинги категорий
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-file-earmark-check text-success me-2"></i>
+                        <code>maps.pkl</code> - Отображения индексов
+                    </li>
+                </ul>
+            </div>
+            
+            {% else %}
+            <div class="alert alert-warning d-flex align-items-center" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-3 fs-4"></i>
+                <div>
+                    <strong>Модель не обучена</strong>
+                    <div class="mt-1">Необходимо обучить модель для работы системы рекомендаций</div>
+                </div>
+            </div>
+            
+            <div class="mt-4">
+                <h6>Файлы модели:</h6>
+                <ul class="list-unstyled mt-2">
+                    <li class="mb-2">
+                        <i class="bi bi-file-earmark-x text-danger me-2"></i>
+                        <code>user_emb.pt</code> - Эмбеддинги пользователей
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-file-earmark-x text-danger me-2"></i>
+                        <code>item_emb.pt</code> - Эмбеддинги товаров
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-file-earmark-x text-danger me-2"></i>
+                        <code>category_emb.pt</code> - Эмбеддинги категорий
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-file-earmark-x text-danger me-2"></i>
+                        <code>maps.pkl</code> - Отображения индексов
+                    </li>
+                </ul>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Обучение модели -->
+    <div class="col-lg-6">
+        <div class="content-card">
+            <h5><i class="bi bi-lightning-charge me-2" style="color: #f59e0b;"></i>Обучение модели</h5>
+            
+            <p class="text-muted">
+                Обучение модели матричной факторизации с учётом категорий товаров.
+                Модель создаёт эмбеддинги пользователей и товаров для генерации персональных рекомендаций.
+            </p>
+            
+            <form method="POST" action="/web/admin/ml/train" id="trainForm">
+                <div class="mb-3">
+                    <label class="form-label">Размерность эмбеддингов</label>
+                    <select name="emb_dim" class="form-select" style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2); color: white;">
+                        <option value="16">16 (быстро, меньше точности)</option>
+                        <option value="32" selected>32 (баланс)</option>
+                        <option value="64">64 (медленнее, выше точность)</option>
+                        <option value="128">128 (очень медленно, максимальная точность)</option>
+                    </select>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">Количество эпох</label>
+                    <input type="number" name="epochs" class="form-control" value="100" min="10" max="500"
+                           style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2); color: white;">
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">Скорость обучения (lr)</label>
+                    <input type="number" name="lr" class="form-control" value="0.01" step="0.001" min="0.001" max="0.1"
+                           style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2); color: white;">
+                </div>
+                
+                <button type="submit" class="btn btn-custom btn-primary-custom w-100" id="trainBtn">
+                    <i class="bi bi-play-fill me-2"></i>
+                    Начать обучение
+                </button>
+            </form>
+            
+            <div id="trainingProgress" class="mt-4" style="display: none;">
+                <label class="form-label">Прогресс обучения</label>
+                <div class="progress" style="height: 25px; background: rgba(255,255,255,0.1);">
+                    <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                         id="progressBar" role="progressbar" style="width: 0%; background: linear-gradient(135deg, #6366f1, #8b5cf6);"></div>
+                </div>
+                <div class="text-center mt-2">
+                    <span id="progressText" class="text-muted">Обучение...</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Информация о модели -->
+<div class="content-card mt-4">
+    <h5><i class="bi bi-info-circle me-2" style="color: #3b82f6;"></i>О модели</h5>
+    
+    <div class="row g-4">
+        <div class="col-md-4">
+            <h6 class="text-white">Архитектура</h6>
+            <p class="text-muted">
+                Category-Aware Matrix Factorization — матричная факторизация с учётом категорий товаров.
+                Каждый тип товара (процессоры, материнские платы, видеокарты, компьютеры) имеет свой эмбеддинг-слой.
+            </p>
+        </div>
+        <div class="col-md-4">
+            <h6 class="text-white">Как работает</h6>
+            <p class="text-muted">
+                Модель обучается на взаимодействиях пользователей (просмотры, добавления в корзину, покупки)
+                и создаёт векторные представления пользователей и товаров в одном пространстве.
+            </p>
+        </div>
+        <div class="col-md-4">
+            <h6 class="text-white">Использование</h6>
+            <p class="text-muted">
+                Обученная модель используется для генерации персональных рекомендаций на главной странице,
+                рекомендаций для корзины и поиска похожих товаров.
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- API Endpoints -->
+<div class="content-card mt-4">
+    <h5><i class="bi bi-code-slash me-2" style="color: #10b981;"></i>API Endpoints</h5>
+    
+    <div class="table-responsive">
+        <table class="table-custom">
+            <thead>
+                <tr>
+                    <th>Метод</th>
+                    <th>Endpoint</th>
+                    <th>Описание</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><span class="badge badge-custom badge-success">POST</span></td>
+                    <td><code>/api/admin/ml/train</code></td>
+                    <td>Обучить ML-модель</td>
+                </tr>
+                <tr>
+                    <td><span class="badge badge-custom badge-info">GET</span></td>
+                    <td><code>/api/admin/ml/status</code></td>
+                    <td>Получить статус ML-модели</td>
+                </tr>
+                <tr>
+                    <td><span class="badge badge-custom badge-info">GET</span></td>
+                    <td><code>/api/recommendations/personal</code></td>
+                    <td>Получить персональные рекомендации</td>
+                </tr>
+                <tr>
+                    <td><span class="badge badge-custom badge-info">GET</span></td>
+                    <td><code>/api/recommendations/cart</code></td>
+                    <td>Получить рекомендации для корзины</td>
+                </tr>
+                <tr>
+                    <td><span class="badge badge-custom badge-info">GET</span></td>
+                    <td><code>/api/recommendations/similar</code></td>
+                    <td>Получить похожие товары</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% if train_result %}
+<div class="alert alert-success alert-dismissible fade show mt-4" role="alert">
+    <h5 class="alert-heading"><i class="bi bi-check-circle-fill me-2"></i>Обучение завершено!</h5>
+    <hr style="border-color: rgba(255,255,255,0.2);">
+    <div class="row g-3">
+        <div class="col-md-3">
+            <strong>Пользователей:</strong> {{ train_result.users }}
+        </div>
+        <div class="col-md-3">
+            <strong>Товаров:</strong> {{ train_result.total_items }}
+        </div>
+        <div class="col-md-3">
+            <strong>Выборок:</strong> {{ train_result.train_samples }}
+        </div>
+        <div class="col-md-3">
+            <strong>Финальная ошибка:</strong> {{ "%.4f"|format(train_result.final_loss) }}
+        </div>
+    </div>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+{% endif %}
+
+{% if error %}
+<div class="alert alert-danger alert-dismissible fade show mt-4" role="alert">
+    <h5 class="alert-heading"><i class="bi bi-exclamation-triangle-fill me-2"></i>Ошибка обучения</h5>
+    <hr style="border-color: rgba(255,255,255,0.2);">
+    <p class="mb-0">{{ error }}</p>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Загрузка статистики ML-модели
+    async function loadMLStatus() {
+        try {
+            const response = await fetch('/api/admin/ml/status');
+            const data = await response.json();
+            
+            if (data.data_stats) {
+                document.getElementById('userCount').textContent = data.data_stats.unique_users || 0;
+                document.getElementById('interactionCount').textContent = data.data_stats.total_interactions || 0;
+                document.getElementById('ratingCount').textContent = data.data_stats.total_ratings || 0;
+                
+                // Считаем общее количество товаров
+                const itemsPerCategory = data.data_stats.items_per_category || {};
+                const totalItems = Object.values(itemsPerCategory).reduce((a, b) => a + b, 0);
+                document.getElementById('itemCount').textContent = totalItems;
+            }
+        } catch (error) {
+            console.error('Ошибка загрузки статуса ML:', error);
+        }
+    }
+    
+    // Автоматическое скрытие alert через 5 секунд
+    document.addEventListener('DOMContentLoaded', function() {
+        loadMLStatus();
+        
+        const alerts = document.querySelectorAll('.alert:not(.alert-permanent)');
+        alerts.forEach(function(alert) {
+            setTimeout(function() {
+                const bsAlert = new bootstrap.Alert(alert);
+                bsAlert.close();
+            }, 5000);
+        });
+    });
+    
+    // Прогресс обучения (имитация)
+    const trainForm = document.getElementById('trainForm');
+    const trainingProgress = document.getElementById('trainingProgress');
+    const progressBar = document.getElementById('progressBar');
+    const progressText = document.getElementById('progressText');
+    
+    if (trainForm) {
+        trainForm.addEventListener('submit', function(e) {
+            // Показываем прогресс
+            trainingProgress.style.display = 'block';
+            let progress = 0;
+            const interval = setInterval(function() {
+                progress += 2;
+                progressBar.style.width = progress + '%';
+                progressText.textContent = 'Обучение... ' + progress + '%';
+                
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    progressText.textContent = 'Обучение завершено! Перезагрузка страницы...';
+                    // Перезагружаем страницу через 2 секунды для обновления статуса
+                    setTimeout(function() {
+                        window.location.reload();
+                    }, 2000);
+                }
+            }, 300);
+        });
+    }
+</script>
+{% endblock %}

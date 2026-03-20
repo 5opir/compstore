@@ -1,0 +1,157 @@
+<!-- templates/admin_dashboard.html -->
+{% extends "admin_base.html" %}
+{% block title %}Дашборд - Админ-панель{% endblock %}
+{% block page_title %}Дашборд{% endblock %}
+{% block page_description %}Обзор ключевых метрик магазина{% endblock %}
+
+{% block content %}
+<!-- Stat Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="icon primary">
+                <i class="bi bi-cart3"></i>
+            </div>
+            <div class="value">{{ summary.sales_last_30_days }}</div>
+            <div class="label">Продаж за 30 дней</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="icon success">
+                <i class="bi bi-currency-dollar"></i>
+            </div>
+            <div class="value">{{ "%.0f"|format(summary.revenue_last_30_days) }} ₽</div>
+            <div class="label">Выручка за 30 дней</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="icon warning">
+                <i class="bi bi-people"></i>
+            </div>
+            <div class="value">{{ summary.total_users }}</div>
+            <div class="label">Всего пользователей</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="icon danger">
+                <i class="bi bi-exclamation-triangle"></i>
+            </div>
+            <div class="value">{{ summary.low_stock_items }}</div>
+            <div class="label">Товаров с низким запасом</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Popular Items -->
+    <div class="col-lg-8">
+        <div class="content-card">
+            <h5><i class="bi bi-fire me-2" style="color: #f59e0b;"></i>Популярные товары</h5>
+            <div class="table-responsive">
+                <table class="table-custom">
+                    <thead>
+                        <tr>
+                            <th>Товар</th>
+                            <th>Категория</th>
+                            <th>Цена</th>
+                            <th>Активность</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in summary.popular_items %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    {% if item.image_url %}
+                                    <img src="{{ item.image_url }}" alt="{{ item.name }}" 
+                                         style="width: 40px; height: 40px; object-fit: cover; border-radius: 8px;">
+                                    {% else %}
+                                    <div style="width: 40px; height: 40px; background: rgba(255,255,255,0.1); 
+                                        border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                                        <i class="bi bi-box-seam"></i>
+                                    </div>
+                                    {% endif %}
+                                    <span>{{ item.name }}</span>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="badge badge-custom badge-info">
+                                    {{ item.type|replace('_', ' ')|title }}
+                                </span>
+                            </td>
+                            <td>{{ "%.0f"|format(item.price) }} ₽</td>
+                            <td>
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="progress-custom" style="width: 100px;">
+                                        {% set max_score = summary.popular_items[0].stats.score if summary.popular_items else 1 %}
+                                        <div class="progress-bar" role="progressbar" 
+                                             style="width: {{ (item.stats.score / max_score * 100)|int }}%;"></div>
+                                    </div>
+                                    <span class="text-muted small">{{ item.stats.score }}</span>
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4" class="text-center text-muted py-4">
+                                Нет данных о популярных товарах
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Quick Actions -->
+    <div class="col-lg-4">
+        <div class="content-card">
+            <h5><i class="bi bi-lightning-charge me-2" style="color: #f59e0b;"></i>Быстрые действия</h5>
+            <div class="d-grid gap-2">
+                <a href="/web/admin/users" class="btn btn-custom btn-primary-custom">
+                    <i class="bi bi-people me-2"></i>
+                    Управление пользователями
+                </a>
+                <a href="/web/admin/products" class="btn btn-custom btn-primary-custom">
+                    <i class="bi bi-box-seam me-2"></i>
+                    Управление товарами
+                </a>
+                <a href="/web/admin/analytics" class="btn btn-custom btn-primary-custom">
+                    <i class="bi bi-graph-up me-2"></i>
+                    Полная аналитика
+                </a>
+                <a href="/web/admin/ml" class="btn btn-custom btn-primary-custom">
+                    <i class="bi bi-cpu me-2"></i>
+                    ML Модель
+                </a>
+            </div>
+        </div>
+        
+        <div class="content-card mt-4">
+            <h5><i class="bi bi-info-circle me-2" style="color: #3b82f6;"></i>Статистика</h5>
+            <div class="d-flex justify-content-between mb-3">
+                <span class="text-muted">Взаимодействий (7 дней)</span>
+                <span class="text-white fw-semibold">{{ summary.interactions_last_7_days }}</span>
+            </div>
+            <div class="d-flex justify-content-between mb-3">
+                <span class="text-muted">Конверсия</span>
+                <span class="text-white fw-semibold">{{ summary.conversion_rate }}%</span>
+            </div>
+            <div class="d-flex justify-content-between">
+                <span class="text-muted">Средний чек</span>
+                <span class="text-white fw-semibold">
+                    {% if summary.sales_last_30_days > 0 %}
+                    {{ "%.0f"|format(summary.revenue_last_30_days / summary.sales_last_30_days) }} ₽
+                    {% else %}
+                    0 ₽
+                    {% endif %}
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -17,6 +17,8 @@ python-multipart==0.0.20
 SQLAlchemy==2.0.44
 sqlmodel==0.0.27
 starlette==0.50.0
+numpy>=1.26.0
+scipy>=1.12.0
 typing-inspection==0.4.2
 typing_extensions==4.15.0
 uvicorn==0.38.0

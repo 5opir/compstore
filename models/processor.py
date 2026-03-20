@@ -1,7 +1,7 @@
+# models/processor.py (unchanged)
 from sqlmodel import SQLModel, Field
 from typing import Optional
 import json
-
 class Processor(SQLModel, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
     name: str = Field(index=True)
@@ -18,7 +18,6 @@ class Processor(SQLModel, table=True):
     stock_quantity: int = Field(default=0)
     specifications: str
     image_url: str
-
 class ProcessorCreate(SQLModel):
     name: str
     brand: str

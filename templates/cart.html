@@ -1,7 +1,5 @@
 {% extends "base.html" %}
-
 {% block title %}Корзина - CompStore{% endblock %}
-
 {% block content %}
 <h1 class="mb-4"><i class="bi bi-cart3"></i> Корзина покупок</h1>
 
@@ -117,4 +115,25 @@
     </a>
 </div>
 {% endif %}
+
+{% if recommended %}
+<div class="mt-5">
+    <h3>Рекомендуем также</h3>
+    <div class="row">
+        {% for rec in recommended %}
+        <div class="col-md-3 mb-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5>{{ rec.product.name }}</h5>
+                    <p class="text-muted">{{ rec.type|title }}</p>
+                    <p class="text-primary">{{ rec.product.price|int }} руб.</p>
+                    <a href="/web/{{ rec.type }}s/{{ rec.product.id }}" class="btn btn-danger">Просмотреть</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
 {% endblock %}

@@ -1,3 +1,4 @@
+# database/connection.py (unchanged)
 from sqlmodel import SQLModel, Session, create_engine
 # Настройки базы данных
 database_file = "compstore.db"

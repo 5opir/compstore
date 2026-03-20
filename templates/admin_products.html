@@ -1,0 +1,207 @@
+<!-- templates/admin_products.html -->
+{% extends "admin_base.html" %}
+{% block title %}Товары - Админ-панель{% endblock %}
+{% block page_title %}Товары{% endblock %}
+{% block page_description %}Управление ассортиментом магазина{% endblock %}
+
+{% block content %}
+<!-- Processors -->
+<div class="content-card mb-4">
+    <h5><i class="bi bi-cpu me-2"></i>Процессоры</h5>
+    <div class="table-responsive">
+        <table class="table-custom">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Название</th>
+                    <th>Бренд</th>
+                    <th>Сокет</th>
+                    <th>Ядра/Потоки</th>
+                    <th>Цена</th>
+                    <th>Запас</th>
+                    <th>Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for proc in processors %}
+                <tr>
+                    <td>{{ proc.id }}</td>
+                    <td>{{ proc.name }}</td>
+                    <td><span class="badge badge-custom badge-info">{{ proc.brand }}</span></td>
+                    <td>{{ proc.socket }}</td>
+                    <td>{{ proc.cores }}/{{ proc.threads }}</td>
+                    <td>{{ "%.0f"|format(proc.price) }} ₽</td>
+                    <td>
+                        {% if proc.in_stock %}
+                        <span class="badge badge-custom badge-success">{{ proc.stock_quantity }} шт.</span>
+                        {% else %}
+                        <span class="badge badge-custom badge-danger">Нет</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="/web/admin/products/processor/{{ proc.id }}" class="btn btn-custom btn-sm"
+                           style="background: rgba(99, 102, 241, 0.2); color: #6366f1; border: none;">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8" class="text-center text-muted py-3">Процессоры не найдены</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Motherboards -->
+<div class="content-card mb-4">
+    <h5><i class="bi bi-motherboard me-2"></i>Материнские платы</h5>
+    <div class="table-responsive">
+        <table class="table-custom">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Название</th>
+                    <th>Бренд</th>
+                    <th>Сокет</th>
+                    <th>Чипсет</th>
+                    <th>Цена</th>
+                    <th>Запас</th>
+                    <th>Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for mb in motherboards %}
+                <tr>
+                    <td>{{ mb.id }}</td>
+                    <td>{{ mb.name }}</td>
+                    <td><span class="badge badge-custom badge-info">{{ mb.brand }}</span></td>
+                    <td>{{ mb.socket }}</td>
+                    <td>{{ mb.chipset }}</td>
+                    <td>{{ "%.0f"|format(mb.price) }} ₽</td>
+                    <td>
+                        {% if mb.in_stock %}
+                        <span class="badge badge-custom badge-success">{{ mb.stock_quantity }} шт.</span>
+                        {% else %}
+                        <span class="badge badge-custom badge-danger">Нет</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="/web/admin/products/motherboard/{{ mb.id }}" class="btn btn-custom btn-sm"
+                           style="background: rgba(99, 102, 241, 0.2); color: #6366f1; border: none;">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8" class="text-center text-muted py-3">Материнские платы не найдены</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Graphics Cards -->
+<div class="content-card mb-4">
+    <h5><i class="bi bi-gpu-card me-2"></i>Видеокарты</h5>
+    <div class="table-responsive">
+        <table class="table-custom">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Название</th>
+                    <th>Бренд</th>
+                    <th>Память</th>
+                    <th>Тип памяти</th>
+                    <th>Цена</th>
+                    <th>Запас</th>
+                    <th>Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for gpu in graphics_cards %}
+                <tr>
+                    <td>{{ gpu.id }}</td>
+                    <td>{{ gpu.name }}</td>
+                    <td><span class="badge badge-custom badge-info">{{ gpu.brand }}</span></td>
+                    <td>{{ gpu.memory_size }} GB</td>
+                    <td>{{ gpu.memory_type }}</td>
+                    <td>{{ "%.0f"|format(gpu.price) }} ₽</td>
+                    <td>
+                        {% if gpu.in_stock %}
+                        <span class="badge badge-custom badge-success">{{ gpu.stock_quantity }} шт.</span>
+                        {% else %}
+                        <span class="badge badge-custom badge-danger">Нет</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="/web/admin/products/graphics_card/{{ gpu.id }}" class="btn btn-custom btn-sm"
+                           style="background: rgba(99, 102, 241, 0.2); color: #6366f1; border: none;">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8" class="text-center text-muted py-3">Видеокарты не найдены</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Computers -->
+<div class="content-card">
+    <h5><i class="bi bi-pc me-2"></i>Готовые компьютеры</h5>
+    <div class="table-responsive">
+        <table class="table-custom">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Название</th>
+                    <th>RAM</th>
+                    <th>Накопитель</th>
+                    <th>БП</th>
+                    <th>Цена</th>
+                    <th>Запас</th>
+                    <th>Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for comp in computers %}
+                <tr>
+                    <td>{{ comp.id }}</td>
+                    <td>{{ comp.name }}</td>
+                    <td>{{ comp.ram_size }} GB</td>
+                    <td>{{ comp.storage_size }} GB</td>
+                    <td>{{ comp.power_supply }} W</td>
+                    <td>{{ "%.0f"|format(comp.price) }} ₽</td>
+                    <td>
+                        {% if comp.in_stock %}
+                        <span class="badge badge-custom badge-success">{{ comp.stock_quantity }} шт.</span>
+                        {% else %}
+                        <span class="badge badge-custom badge-danger">Нет</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="/web/admin/products/computer/{{ comp.id }}" class="btn btn-custom btn-sm"
+                           style="background: rgba(99, 102, 241, 0.2); color: #6366f1; border: none;">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8" class="text-center text-muted py-3">Компьютеры не найдены</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

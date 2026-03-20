@@ -1,3 +1,4 @@
+# main.py
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from database.connection import create_db_and_tables
@@ -8,6 +9,11 @@ from routes.graphics_cards import graphics_card_router
 from routes.computers import computer_router
 from routes.cart import cart_router
 from routes.web import web_router
+from routes.interactions import interaction_router
+from routes.recommendations import recommendation_router
+from routes.admin import admin_router
+from routes.admin_api import admin_api_router
+
 app = FastAPI(
     title="CompStore",
     description="Простенький, но прикольненький"
@@ -23,7 +29,12 @@ app.include_router(processor_router, prefix="/api/processors")
 app.include_router(graphics_card_router, prefix="/api/graphics_cards")
 app.include_router(computer_router, prefix="/api/computers")
 app.include_router(cart_router, prefix="/api/cart")
-
+app.include_router(recommendation_router, prefix="/api/recommendations")
+app.include_router(interaction_router, prefix="/api/interactions")
+# Регистрация админ-API маршрутов
+app.include_router(admin_api_router)  # Префикс /api/admin уже внутри роутера
+# Регистрация админ-маршрутов (ДО web_router!)
+app.include_router(admin_router, prefix="/web")
 # Регистрация веб-маршрутов
 app.include_router(web_router, prefix="/web")
 @app.get("/")

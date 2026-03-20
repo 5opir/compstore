@@ -1,31 +1,27 @@
 {% extends "base.html" %}
-
 {% block title %}{{ category_name }} - CompStore{% endblock %}
-
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4">
-    <h1>{{ category_name }}</h1>
+    <h1 class = "text-white">{{ category_name }}</h1>
     <div class="btn-group">
-        <a href="/web" class="btn btn-outline-danger">
+        <a href="/web" class="btn btn-custom btn-primary-custom">
             <i class="bi bi-arrow-left"></i> На главную
         </a>
     </div>
 </div>
-
 <div class="row">
     {% for product in products %}
     <div class="col-md-4 mb-4">
         <div class="card product-card h-100">
             {% if product.image_url and product.image_url != "string" %}
-            <img src="{{ product.image_url }}" class="card-img-top" alt="{{ product.name }}" 
+            <img src="{{ product.image_url }}" class="card-img-top" alt="{{ product.name }}"
                  style="height: 200px; object-fit: contain; padding: 10px;">
             {% else %}
-            <div class="card-img-top d-flex align-items-center justify-content-center bg-light" 
+            <div class="card-img-top d-flex align-items-center justify-content-center bg-light"
                  style="height: 200px;">
                 <i class="bi bi-image text-muted display-4"></i>
             </div>
             {% endif %}
-            
             <div class="card-body d-flex flex-column">
                 <h5 class="card-title">{{ product.name }}</h5>
                 <p class="card-text">
@@ -36,7 +32,6 @@
                         Описание отсутствует
                     {% endif %}
                 </p>
-                
                 <div class="mt-auto">
                     <div class="d-flex justify-content-between align-items-center mb-3">
                         <span class="h4 text-primary">
@@ -46,7 +41,7 @@
                                 Цена не указана
                             {% endif %}
                         </span>
-                        <span class="badge 
+                        <span class="badge
                             {% if product.in_stock is defined and product.in_stock and product.stock_quantity and product.stock_quantity > 0 %}
                                 bg-success
                             {% else %}
@@ -59,33 +54,63 @@
                             {% endif %}
                         </span>
                     </div>
-                    
-                    {% if product.specifications and product.specifications != "string" %}
+                    <!-- Все атрибуты по типам товаров -->
                     <div class="mb-3">
                         <small class="text-muted">Характеристики:</small>
-                        <ul class="list-unstyled mb-0">
-                            {% if product.specifications is mapping %}
-                                {% for key, value in product.specifications.items() %}
-                                <li><small><strong>{{ key }}:</strong> {{ value }}</small></li>
-                                {% endfor %}
-                            {% else %}
-                                <li><small>{{ product.specifications }}</small></li>
+                        <ul class="list-unstyled mb-0" style="font-size: 0.85rem;">
+                            {% if product.brand %}<li><strong>Бренд:</strong> {{ product.brand }}</li>{% endif %}
+                            
+                            {% if product_type == 'motherboard' %}
+                                {% if product.chipset %}<li><strong>Чипсет:</strong> {{ product.chipset }}</li>{% endif %}
+                                {% if product.socket %}<li><strong>Сокет:</strong> {{ product.socket }}</li>{% endif %}
+                                {% if product.form_factor %}<li><strong>Форм-фактор:</strong> {{ product.form_factor }}</li>{% endif %}
+                                {% if product.memory_slots %}<li><strong>Слотов памяти:</strong> {{ product.memory_slots }}</li>{% endif %}
+                                {% if product.max_memory %}<li><strong>Макс. память:</strong> {{ product.max_memory }} ГБ</li>{% endif %}
+                            {% elif product_type == 'processor' %}
+                                {% if product.socket %}<li><strong>Сокет:</strong> {{ product.socket }}</li>{% endif %}
+                                {% if product.cores %}<li><strong>Ядер:</strong> {{ product.cores }}</li>{% endif %}
+                                {% if product.threads %}<li><strong>Потоков:</strong> {{ product.threads }}</li>{% endif %}
+                                {% if product.base_clock %}<li><strong>Баз. частота:</strong> {{ product.base_clock }} ГГц</li>{% endif %}
+                                {% if product.boost_clock %}<li><strong>Частота в турбо:</strong> {{ product.boost_clock }} ГГц</li>{% endif %}
+                                {% if product.cache %}<li><strong>Кэш:</strong> {{ product.cache }} МБ</li>{% endif %}
+                                {% if product.tdp %}<li><strong>TDP:</strong> {{ product.tdp }} Вт</li>{% endif %}
+                            {% elif product_type == 'graphics_card' %}
+                                {% if product.memory_size %}<li><strong>Память:</strong> {{ product.memory_size }} ГБ</li>{% endif %}
+                                {% if product.memory_type %}<li><strong>Тип памяти:</strong> {{ product.memory_type }}</li>{% endif %}
+                                {% if product.core_clock %}<li><strong>Баз. частота:</strong> {{ product.core_clock }} МГц</li>{% endif %}
+                                {% if product.boost_clock %}<li><strong>Частота в турбо:</strong> {{ product.boost_clock }} МГц</li>{% endif %}
+                                {% if product.power_consumption %}<li><strong>Энергопотребление:</strong> {{ product.power_consumption }} Вт</li>{% endif %}
+                                {% if product.length %}<li><strong>Длина:</strong> {{ product.length }} мм</li>{% endif %}
+                            {% elif product_type == 'computer' %}
+                                {% if product.ram_size %}<li><strong>ОЗУ:</strong> {{ product.ram_size }} ГБ</li>{% endif %}
+                                {% if product.storage_size %}<li><strong>Накопитель:</strong> {{ product.storage_size }} ГБ</li>{% endif %}
+                                {% if product.power_supply %}<li><strong>БП:</strong> {{ product.power_supply }} Вт</li>{% endif %}
+                                {% if product.case %}<li><strong>Корпус:</strong> {{ product.case }}</li>{% endif %}
+                            {% endif %}
+                            
+                            {% if product.specifications and product.specifications != "string" %}
+                                {% if product.specifications is mapping %}
+                                    {% for key, value in product.specifications.items() %}
+                                    <li><strong>{{ key }}:</strong> {{ value }}</li>
+                                    {% endfor %}
+                                {% else %}
+                                    <li>{{ product.specifications }}</li>
+                                {% endif %}
                             {% endif %}
                         </ul>
                     </div>
-                    {% endif %}
-                    
                     {% if product.in_stock is defined and product.in_stock and product.stock_quantity and product.stock_quantity > 0 %}
                     <form method="post" action="/web/cart/add" class="d-flex">
                         <input type="hidden" name="item_type" value="{{ product_type }}">
                         <input type="hidden" name="item_id" value="{{ product.id }}">
                         <div class="input-group">
-                            <input type="number" name="quantity" value="1" min="1" 
-                                   max="{{ product.stock_quantity if product.stock_quantity else 1 }}" 
+                            <input type="number" name="quantity" value="1" min="1"
+                                   max="{{ product.stock_quantity if product.stock_quantity else 1 }}"
                                    class="form-control" style="width: 80px;">
                             <button type="submit" class="btn btn-danger">
                                 <i class="bi bi-cart-plus"></i> В корзину
                             </button>
+                            <a href="/web/{{ product_type }}s/{{ product.id }}" class="btn bi btn-outline-danger">Подробнее</a>
                         </div>
                     </form>
                     {% else %}

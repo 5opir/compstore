@@ -1,0 +1,262 @@
+<!-- templates/admin_product_edit.html -->
+{% extends "admin_base.html" %}
+{% block title %}Редактировать товар - Админ-панель{% endblock %}
+{% block page_title %}Редактирование товара{% endblock %}
+{% block page_description %}{{ product.name }}{% endblock %}
+
+{% block content %}
+<div class="content-card">
+    <form method="POST" action="/web/admin/products/{{ product_type }}/{{ product.id }}/update">
+        <div class="row">
+            <div class="col-md-6">
+                <h6 class="text-white mb-3">Основная информация</h6>
+                
+                <div class="mb-3">
+                    <label class="form-label text-muted">Название</label>
+                    <input type="text" name="name" class="form-control form-control-custom" 
+                           value="{{ product.name }}" required>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label text-muted">Бренд</label>
+                    <input type="text" name="brand" class="form-control form-control-custom" 
+                           value="{{ product.brand or '' }}">
+                </div>
+                
+                {% if product_type == 'processor' %}
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label text-muted">Сокет</label>
+                            <input type="text" name="socket" class="form-control form-control-custom" 
+                                   value="{{ product.socket or '' }}">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label text-muted">Ядра</label>
+                            <input type="number" name="cores" class="form-control form-control-custom" 
+                                   value="{{ product.cores or 0 }}">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label text-muted">Потоки</label>
+                            <input type="number" name="threads" class="form-control form-control-custom" 
+                                   value="{{ product.threads or 0 }}">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label text-muted">Базовая частота (ГГц)</label>
+                            <input type="number" step="0.1" name="base_clock" class="form-control form-control-custom" 
+                                   value="{{ product.base_clock or 0 }}">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label text-muted">Частота Boost (ГГц)</label>
+                            <input type="number" step="0.1" name="boost_clock" class="form-control form-control-custom" 
+                                   value="{{ product.boost_clock or 0 }}">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label text-muted">Кэш (MB)</label>
+                            <input type="number" name="cache" class="form-control form-control-custom" 
+                                   value="{{ product.cache or 0 }}">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label text-muted">TDP (W)</label>
+                    <input type="number" name="tdp" class="form-control form-control-custom" 
+                           value="{{ product.tdp or 0 }}">
+                </div>
+                {% endif %}
+                
+                {% if product_type == 'motherboard' %}
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label text-muted">Сокет</label>
+                            <input type="text" name="socket" class="form-control form-control-custom" 
+                                   value="{{ product.socket or '' }}">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label text-muted">Чипсет</label>
+                            <input type="text" name="chipset" class="form-control form-control-custom" 
+                                   value="{{ product.chipset or '' }}">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label text-muted">Форм-фактор</label>
+                            <input type="text" name="form_factor" class="form-control form-control-custom" 
+                                   value="{{ product.form_factor or '' }}">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label text-muted">Слотов памяти</label>
+                            <input type="number" name="memory_slots" class="form-control form-control-custom" 
+                                   value="{{ product.memory_slots or 0 }}">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label text-muted">Макс. память (GB)</label>
+                    <input type="number" name="max_memory" class="form-control form-control-custom" 
+                           value="{{ product.max_memory or 0 }}">
+                </div>
+                {% endif %}
+                
+                {% if product_type == 'graphics_card' %}
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label text-muted">Объём памяти (GB)</label>
+                            <input type="number" name="memory_size" class="form-control form-control-custom" 
+                                   value="{{ product.memory_size or 0 }}">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label text-muted">Тип памяти</label>
+                            <input type="text" name="memory_type" class="form-control form-control-custom" 
+                                   value="{{ product.memory_type or '' }}">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label text-muted">Базовая частота (MHz)</label>
+                            <input type="number" name="core_clock" class="form-control form-control-custom" 
+                                   value="{{ product.core_clock or 0 }}">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label text-muted">Частота Boost (MHz)</label>
+                            <input type="number" name="boost_clock" class="form-control form-control-custom" 
+                                   value="{{ product.boost_clock or 0 }}">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label text-muted">Энергопотребление (W)</label>
+                            <input type="number" name="power_consumption" class="form-control form-control-custom" 
+                                   value="{{ product.power_consumption or 0 }}">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label text-muted">Длина (mm)</label>
+                            <input type="number" step="0.1" name="length" class="form-control form-control-custom" 
+                                   value="{{ product.length or 0 }}">
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+                
+                {% if product_type == 'computer' %}
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label text-muted">RAM (GB)</label>
+                            <input type="number" name="ram_size" class="form-control form-control-custom" 
+                                   value="{{ product.ram_size or 0 }}">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label text-muted">Накопитель (GB)</label>
+                            <input type="number" name="storage_size" class="form-control form-control-custom" 
+                                   value="{{ product.storage_size or 0 }}">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label text-muted">Блок питания (W)</label>
+                    <input type="number" name="power_supply" class="form-control form-control-custom" 
+                           value="{{ product.power_supply or 0 }}">
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label text-muted">Корпус</label>
+                    <input type="text" name="case" class="form-control form-control-custom" 
+                           value="{{ product.case or '' }}">
+                </div>
+                {% endif %}
+            </div>
+            
+            <div class="col-md-6">
+                <h6 class="text-white mb-3">Цена и наличие</h6>
+                
+                <div class="mb-3">
+                    <label class="form-label text-muted">Цена (₽)</label>
+                    <input type="number" step="0.01" name="price" class="form-control form-control-custom" 
+                           value="{{ product.price or 0 }}" required>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label text-muted">Количество на складе</label>
+                    <input type="number" name="stock_quantity" class="form-control form-control-custom" 
+                           value="{{ product.stock_quantity or 0 }}">
+                </div>
+                
+                <div class="mb-3">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" name="in_stock" id="in_stock" 
+                               {% if product.in_stock %}checked{% endif %}>
+                        <label class="form-check-label text-white" for="in_stock">
+                            В наличии
+                        </label>
+                    </div>
+                </div>
+                
+                <h6 class="text-white mt-4 mb-3">Спецификации (JSON)</h6>
+                
+                {% if specifications %}
+                {% for key, value in specifications.items() %}
+                <div class="mb-2">
+                    <label class="form-label text-muted small">{{ key|title }}</label>
+                    <input type="text" name="{{ key }}" class="form-control form-control-custom" 
+                           value="{{ value }}">
+                </div>
+                {% endfor %}
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-custom btn-primary-custom">
+                <i class="bi bi-check-lg me-2"></i>Сохранить
+            </button>
+            <a href="/web/admin/products" class="btn btn-custom" 
+               style="background: rgba(255,255,255,0.1); color: white; border: none;">
+                <i class="bi bi-x-lg me-2"></i>Отмена
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}
